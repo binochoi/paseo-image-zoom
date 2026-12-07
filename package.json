@@ -1,6 +1,6 @@
 {
   "name": "paseo-image-zoom",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Click an image in a Paseo chat to open it full screen, zoom and pan it, and flip through every image in the message.",
   "license": "MIT",
   "repository": {

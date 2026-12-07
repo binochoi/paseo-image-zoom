@@ -1,5 +1,6 @@
 // 그림을 화면 가득 띄우고 자유롭게 확대·이동하는 창. 웹에서만 쓴다.
 // 휠·두 손가락으로 확대하고, 끌어서 옮기고, 두 번 눌러 확대하거나 되돌린다.
+// 오른쪽 위 내려받기 단추로 지금 그림을 내려받는다.
 // 확대하지 않았을 때 바깥을 누르거나 Esc를 누르면 닫힌다.
 // 그림 주소를 아직 받는 중이면(Promise) 창을 먼저 열고, 다 뜰 때까지 위쪽에 로딩 막대를 보여 준다.
 // 여러 장을 받으면 아래에 작은 그림 줄을 두고, ←/→ 키나 작은 그림을 누르거나 옆으로 밀어 넘긴다.
@@ -39,9 +40,16 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
   shut.setAttribute("aria-label", "Close");
   Object.assign(shut.style, {
     position: "absolute", right: "16px", top: "16px", width: "40px", height: "40px", borderRadius: "20px", border: "0",
-    background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: "18px", cursor: "pointer",
+    background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: "18px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
   });
-  box.append(img, bar, hint, shut);
+  // 내려받기 단추: 닫기 단추 왼쪽에 둔다.
+  const save = shut.cloneNode() as any;
+  // 아래 화살표와 받침 모양의 내려받기 그림.
+  save.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+  save.setAttribute("aria-label", "Download");
+  save.title = "Download";
+  save.style.right = "64px";
+  box.append(img, bar, hint, save, shut);
   // 여러 장일 때만 아래에 작은 그림 줄을 둔다.
   const thumbs: any[] = [];
   if (pages.length > 1) {
@@ -155,7 +163,7 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
   let pinch = 0, moved = false, lastTap = 0, onBack = false, from = [0, 0], two = false;
 
   box.addEventListener("pointerdown", (e: any) => {
-    if (e.target === shut || e.target.closest?.("[data-strip]")) return;
+    if (e.target === shut || e.target === save || e.target.closest?.("[data-strip]")) return;
     onBack = e.target === box;
     box.setPointerCapture(e.pointerId);
     downs.set(e.pointerId, at(e) as [number, number]);
@@ -241,8 +249,29 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
   }
   const onResize = () => (!ready() ? undefined : zoomed() ? draw() : reset());
   shut.addEventListener("click", () => close());
+  save.addEventListener("click", () => download());
   doc.addEventListener("keydown", onKey, true);
   (globalThis as any).addEventListener("resize", onResize);
+
+  // 지금 보이는 그림을 파일로 내려받는다. 다른 곳 주소라 못 읽으면 새 창으로 연다.
+  async function download() {
+    const url = img.currentSrc || img.src;
+    if (!url || !ready()) return;
+    const a = doc.createElement("a");
+    try {
+      const blob = await (await fetch(url)).blob();
+      const ext = (blob.type.split("/")[1] || "png").replace("jpeg", "jpg").replace(/\+.*/, "");
+      const name = url.startsWith("http") ? url.split(/[?#]/)[0]!.split("/").pop() : "";
+      a.download = name && name.includes(".") ? name : `image-${index + 1}.${ext}`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch {
+      a.href = url;
+      a.target = "_blank";
+      a.click();
+    }
+  }
 
   let open = true;
   show(index);
