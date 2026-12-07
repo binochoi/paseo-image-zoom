@@ -1,17 +1,32 @@
 {
   "name": "paseo-image-zoom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Click an image in a Paseo chat to open it full screen, zoom and pan it, and flip through every image in the message.",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/binochoi/paseo-image-zoom" },
-  "private": true,
-  "files": ["paseo-plugin.json", "index.client.tsx", "client/", "assets/", "OVERVIEW.md", "LICENSE"],
-  "scripts": { "typecheck": "tsc --noEmit" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/binochoi/paseo-image-zoom.git"
+  },
+  "files": [
+    "paseo-plugin.json",
+    "OVERVIEW.md",
+    "README.md",
+    "LICENSE",
+    "index.client.tsx",
+    "client/",
+    "assets/"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "devDependencies": {
     "@getpaseo/plugin": "^0.18.0",
     "@types/react": "^19.0.0",
     "react-native": "*",
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

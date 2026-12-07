@@ -1,0 +1,32 @@
+# main에 올라온 버전이 npm에 아직 없으면 올린다.
+# npm Trusted Publishing으로 올리므로 토큰이 필요 없다.
+name: publish
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: 이미 올린 버전인지 확인
+        id: check
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.check.outputs.skip != 'true'
+        run: npm ci --ignore-scripts
+      - if: steps.check.outputs.skip != 'true'
+        run: npm run typecheck
+      - if: steps.check.outputs.skip != 'true'
+        run: npm publish --provenance
