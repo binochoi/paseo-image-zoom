@@ -1,0 +1,13 @@
+{
+  "id": "image-zoom",
+  "name": "Image zoom",
+  "description": "Click an image in a chat to open it full screen, zoom and pan it, and flip through every image in the message.",
+  "requirements": { "paseo": ">=0.13.0" },
+  "media": ["assets/viewer.jpg", "assets/zoomed.jpg", "assets/chat.png", "assets/demo.mp4"],
+  "translations": {
+    "ko": {
+      "name": "이미지 확대",
+      "description": "채팅 속 이미지를 누르면 화면 가득 띄워 확대·이동하고, 같은 메시지의 이미지들을 넘겨 볼 수 있습니다."
+    }
+  }
+}
