@@ -2,7 +2,7 @@
 // 휠·두 손가락으로 확대하고, 끌어서 옮기고, 두 번 눌러 확대하거나 되돌린다.
 // 확대하지 않았을 때 바깥을 누르거나 Esc를 누르면 닫힌다.
 // 그림 주소를 아직 받는 중이면(Promise) 창을 먼저 열고, 다 뜰 때까지 위쪽에 로딩 막대를 보여 준다.
-// 여러 장을 받으면 아래에 작은 그림 줄을 두고, ←/→ 키나 작은 그림을 눌러 넘긴다.
+// 여러 장을 받으면 아래에 작은 그림 줄을 두고, ←/→ 키나 작은 그림을 누르거나 옆으로 밀어 넘긴다.
 
 const MAX = 12;
 
@@ -152,7 +152,7 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
 
   // 손가락·마우스 누름을 모아 끌기와 두 손가락 확대를 한다.
   const downs = new Map<number, [number, number]>();
-  let pinch = 0, moved = false, lastTap = 0, onBack = false;
+  let pinch = 0, moved = false, lastTap = 0, onBack = false, from = [0, 0], two = false;
 
   box.addEventListener("pointerdown", (e: any) => {
     if (e.target === shut || e.target.closest?.("[data-strip]")) return;
@@ -160,7 +160,12 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
     box.setPointerCapture(e.pointerId);
     downs.set(e.pointerId, at(e) as [number, number]);
     moved = false;
+    if (downs.size === 1) {
+      from = at(e);
+      two = false;
+    }
     if (downs.size === 2) {
+      two = true;
       const [a, b] = [...downs.values()];
       pinch = Math.hypot(a[0] - b[0], a[1] - b[1]);
     }
@@ -193,6 +198,13 @@ export function openViewer(first: Src | Page[], start = 0): () => void {
   function up(e: any) {
     if (!downs.delete(e.pointerId)) return;
     if (downs.size < 2) pinch = 0;
+    // 확대하지 않은 채 한 손가락으로 옆으로 밀면 다음·이전 그림으로 넘긴다.
+    const [ex, ey] = at(e);
+    const dx = ex - from[0]!, dy = ey - from[1]!;
+    if (!downs.size && !two && !zoomed() && pages.length > 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      go(index + (dx < 0 ? 1 : -1));
+      return;
+    }
     if (moved || downs.size) return;
     const [cx, cy] = at(e);
     const now = Date.now();

@@ -2,7 +2,7 @@ import { Platform } from "react-native";
 import { openViewer } from "./viewer";
 
 // 채팅 속 이미지를 누르면 원본을 화면 가득 띄우고 확대·이동할 수 있게 한다.
-// 같은 메시지에 그림이 여러 장이면 아래 작은 그림 줄과 ←/→ 키로 넘긴다. 웹(데스크톱)에서만 동작한다.
+// 같은 메시지에 그림이 여러 장이면 아래 작은 그림 줄, ←/→ 키, 옆으로 밀기로 넘긴다. 웹(휴대폰 브라우저 포함)에서만 동작한다.
 export function startZoom(): () => void {
   if (Platform.OS !== "web") return () => {};
   const doc = (globalThis as any).document;
