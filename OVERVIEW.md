@@ -17,4 +17,4 @@ There is nothing to configure. The plugin works in the desktop app and the web a
 
 ## Data and permissions
 
-The plugin has no server code. It reads the images that are already shown in the chat and does not send them anywhere. It makes no network requests of its own and stores no data.
+The plugin has no server code. The viewer opens the same image URLs that the chat already shows, so the browser may load them again from the Paseo host when the viewer opens. The plugin does not send images anywhere else, makes no other network requests, and stores no data.
